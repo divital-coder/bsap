@@ -1,0 +1,141 @@
+\chapter{Analysis}
+\label{chap:analysis}
+
+\section{Software Requirements Specification}
+
+\subsection{Functional Requirements}
+
+\begin{description}[leftmargin=2em,style=nextline]
+\item[\textbf{FR-1.\ Dataset selection.}]
+The system shall provide at least three pre-curated FASTA datasets selectable from a top-level
+dropdown: plant ferredoxin (15 sequences, pre-aligned), p53 unaligned (34 vertebrate species), and
+p53 aligned with Clustal Omega (same 34 species).
+
+\item[\textbf{FR-2.\ Custom FASTA upload.}]
+The system shall accept a user-supplied FASTA file via drag-and-drop or file-picker. Uploaded
+files shall be parsed in the browser session, made available as an additional dropdown option,
+and shall not be persisted on the server.
+
+\item[\textbf{FR-3.\ Alignment visualisation.}]
+The system shall render the active dataset using the Dash Bio \texttt{AlignmentChart} component,
+supporting at least 14 colorscales, three overview modes (heatmap, slider, none), conservation
+bar overlay, gap bar overlay, optional bar grouping, and toggleable sequence ID labels.
+
+\item[\textbf{FR-4.\ Quick statistics.}]
+The system shall display a strip of quick statistics --- sequence count, alignment length,
+\emph{is-aligned} flag, overall gap fraction, mean conservation --- that updates whenever the
+active dataset changes.
+
+\item[\textbf{FR-5.\ Quantitative analysis tab.}]
+The system shall provide a dedicated tab presenting per-column conservation scores, per-column
+gap fractions, amino-acid composition by biochemical class, and a panel of summary statistic
+cards.
+
+\item[\textbf{FR-6.\ Species-context tab.}]
+The system shall provide a tab that, for each organism present in the active dataset, displays a
+Wikipedia thumbnail (where available) and a short summary of the organism, plus the UniProt
+accession of the contributing sequence.
+
+\item[\textbf{FR-7.\ AI-assistant tab.}]
+The system shall provide a chat interface with a Groq-hosted LLaMA~3.1 8B Instant model. The
+chat shall accept an API key from the user (stored in browser session storage only), construct a
+system prompt from the live alignment statistics, support multi-turn conversation, and offer at
+least five suggested-prompt buttons.
+
+\item[\textbf{FR-8.\ Branding.}]
+The system shall present a custom branded header with project title, subtitle, and student
+credentials, without displaying any third-party framework logo or external repository link.
+\end{description}
+
+\subsection{Non-Functional Requirements}
+
+\begin{description}[leftmargin=2em,style=nextline]
+\item[\textbf{NFR-1.\ Performance.}] Initial render of the alignment for the 34-sequence p53
+dataset shall complete in under 2~seconds on a modern laptop (M-series Apple silicon or
+equivalent). Subsequent dataset switches shall complete in under 1~second.
+\item[\textbf{NFR-2.\ Privacy.}] User-supplied API keys and uploaded FASTA files shall never be
+persisted to disk on the server.
+\item[\textbf{NFR-3.\ Accessibility.}] The UI shall use a dark colour scheme with sufficient
+contrast for prolonged use, and shall be responsive down to a $1024\times768$ viewport.
+\item[\textbf{NFR-4.\ Maintainability.}] The codebase shall be split into single-responsibility
+modules of $\leq$300 lines each, with no module dependent on more than three others.
+\item[\textbf{NFR-5.\ Reproducibility.}] All dependencies shall be installable via \texttt{pip}
+from a single virtual environment.
+\end{description}
+
+\section{Feasibility Study}
+
+\subsection{Technical Feasibility}
+
+The project is technically feasible. Dash 4.0~\cite{dash2024} provides a mature, well-documented
+platform for building interactive analytical web applications in pure Python. Dash Bio offers a
+production-ready \texttt{AlignmentChart} component with WebGL-accelerated rendering, eliminating
+the need to build a custom sequence viewer from scratch. NumPy provides high-performance
+numerical computation for the statistical engine. The Groq API offers low-latency inference for
+LLaMA~3.1 8B Instant at sub-second time-to-first-token, enabling responsive AI-assisted
+explanations~\cite{groq2024docs}. All core dependencies are open-source and actively maintained.
+
+\subsection{Operational Feasibility}
+
+The system is designed for zero-installation deployment: users access the platform entirely
+through a standard web browser. The interface follows a familiar dashboard paradigm with tabbed
+navigation, minimising the learning curve. Drag-and-drop FASTA upload and three pre-loaded
+curated datasets allow users to begin analysis immediately. The AI assistant requires only a
+client-side Groq API key, which is never stored on the server, ensuring user privacy.
+
+\subsection{Economic Feasibility}
+
+The entire system is built using open-source software. Python, Dash, Dash Bio, Plotly, NumPy,
+Bootstrap, and Biopython are all freely available. The Groq API offers a free tier sufficient for
+educational and research use. Hosting can be accomplished on any standard web server or
+cloud platform (Heroku, Render, Railway) at negligible cost. No proprietary software licences or
+specialised hardware are required.
+
+\section{Tools, Technologies, and Platforms}
+
+Table~\ref{tab:tools} lists the principal tools used in the project and the role each plays.
+
+\begin{table}[H]
+\centering
+\caption{Tools, technologies, and platforms used in the project.}
+\label{tab:tools}
+\begin{tabular}{|p{0.32\textwidth}|p{0.60\textwidth}|}
+\hline
+\textbf{Component} & \textbf{Role}\\ \hline
+Python 3.12          & Backend language for all server-side logic and data pipelines.\\ \hline
+Dash 4.0             & Web framework for interactive analytical apps in pure Python.\\ \hline
+Dash Bootstrap Components 2.0 & Bootstrap 5 / Darkly theme for UI primitives.\\ \hline
+Dash Bio 1.0         & Bioinformatics components, in particular \texttt{AlignmentChart}.\\ \hline
+Plotly 6.7           & Charting backend for analysis-tab graphs.\\ \hline
+NumPy 2.4            & Vectorised numerical kernel for the statistics engine.\\ \hline
+Biopython 1.87       & Reserved for future sequence-handling extensions.\\ \hline
+Groq Python SDK 1.2  & Client for the Groq inference cloud (LLaMA~3.1 8B Instant).\\ \hline
+Requests             & HTTP client for the Wikipedia REST API.\\ \hline
+Julia 1.12 + CairoMakie & Reproducible figure generation for this report.\\ \hline
+Tectonic / \LaTeX{}  & Typesetting of this report.\\ \hline
+\end{tabular}
+\end{table}
+
+\section{Use Case and Data Flow Diagrams}
+
+Figure~\ref{fig:usecase} shows the principal use cases supported by the platform, with the human
+researcher/student as the primary actor and Wikipedia and Groq as supporting external systems.
+Figure~\ref{fig:dfd} presents the level-1 data flow diagram, separating the parse, statistics,
+visualisation, and AI orchestration processes.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_usecase.pdf}
+\caption{Use-case diagram. The human user interacts with seven principal use cases; Wikipedia and
+Groq Cloud are external supporting actors.}
+\label{fig:usecase}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_dfd.pdf}
+\caption{Level-1 data flow diagram showing the five top-level processes (parse FASTA, compute
+statistics, render alignment, render charts, AI chat orchestrator), the two data stores (curated
+FASTA, in-memory stats cache), and the external systems.}
+\label{fig:dfd}
+\end{figure}

@@ -1,0 +1,207 @@
+\chapter{Implementation}
+\label{chap:impl}
+
+This chapter describes how the design captured in Chapter~\ref{chap:design} was
+realised in code. Section~\ref{sec:env} describes the runtime environment and the
+high-level layout of the source tree. Section~\ref{sec:screens} presents screenshots
+of the running application, captured against the curated p53 ClustalO dataset.
+Section~\ref{sec:walkthroughs} walks through the most consequential implementation
+decisions in plain prose: how the statistical engine is structured, how the AI
+assistant is grounded in live data, how species-context fetching is parallelised, and
+how the alignment chart is rendered reactively.
+
+\section{Runtime Environment and Repository Layout}
+\label{sec:env}
+
+The platform was developed and tested on macOS~26 (Apple silicon) with Python~3.12
+inside an isolated virtual environment created via the standard library's
+\texttt{venv} module. All Python dependencies are installable through a single
+\texttt{pip install} invocation; no compiled extensions or system-level packages are
+required beyond a working Python interpreter.
+
+The repository follows a flat, three-folder convention. The \texttt{app/} folder is
+the deployable application: it contains the Dash entry point, the layout module, the
+callback module, the data and statistics modules, the Wikipedia client, the Groq
+client, the curated FASTA datasets, and a custom CSS file that overlays the
+Bootstrap Darkly theme. The \texttt{dash-bio/} folder is an upstream reference clone
+of the Plotly Dash Bio repository, retained for documentation purposes; it is not
+modified or imported at runtime, since the project depends on the published
+\texttt{dash-bio} package installed via \texttt{pip}. The \texttt{report/} folder
+contains the \LaTeX{} source of the present document, the figure-generation pipeline
+written in Julia, and the rendered figures themselves. Each Python module within
+\texttt{app/} is single-purpose and stays well under three hundred lines, so a reader
+can hold any one module in their head without effort.
+
+\section{Screenshots of the Running Application}
+\label{sec:screens}
+
+The five tabs of the running platform are shown below. All screenshots were captured
+against the \texttt{p53\_clustalo} dataset --- 34 vertebrate p53 sequences over 426
+aligned columns --- which is the dataset that exercises every feature of the
+platform.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,keepaspectratio]{screenshot_1.png}
+\caption{Overview tab. Branded header, three feature cards summarising the platform's
+capabilities, and the drag-and-drop FASTA upload zone.}
+\label{fig:screen-overview}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,keepaspectratio]{screenshot_2.png}
+\caption{Alignment tab. Conservation bars (top), gap bars (above the matrix), 34
+vertebrate p53 sequences with consensus row, x-axis ticks, and the heatmap navigator
+strip at the foot of the figure.}
+\label{fig:screen-alignment}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,keepaspectratio]{screenshot_3.png}
+\caption{Analysis tab. Six summary cards plus three Plotly graphs computed live
+from the active dataset.}
+\label{fig:screen-analysis}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,keepaspectratio]{screenshot_4.png}
+\caption{Species context tab. Each card binds an alignment row to the organism it was
+isolated from, with a Wikipedia thumbnail and a short summary.}
+\label{fig:screen-species}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,keepaspectratio]{screenshot_5.png}
+\caption{AI assistant tab. Chat grounded in live alignment statistics; the API key
+persists in browser session storage only and is never transmitted to the server.}
+\label{fig:screen-ai}
+\end{figure}
+
+\section{Implementation Walkthrough}
+\label{sec:walkthroughs}
+
+The implementation is organised as eight Python modules and a single CSS asset.
+Rather than reproducing the source code verbatim, this section walks through the
+implementation decisions that shape each of the four most consequential subsystems:
+the statistical engine, the AI assistant, the species-context fetcher, and the
+reactive alignment renderer.
+
+\subsection{Statistical Engine}
+
+The statistical engine in the \texttt{stats} module is the quantitative heart of the
+platform. Its single public entry point accepts a parsed dataset and returns an
+\texttt{AlignmentStats} record holding eleven fields: the sequence count, the
+alignment length, the total non-gap residue count, a per-column gap-fraction vector,
+the overall gap fraction, a per-column normalised Shannon-entropy vector, the
+derived per-column conservation score, the per-column Maximum-Likelihood-Estimate
+conservation, the indices of high-conservation columns, the amino-acid frequency
+dictionary, and the dictionary of fractional composition by biochemical class.
+
+Internally, the engine builds a NumPy character matrix in which each row is one
+padded sequence and each column is one alignment position. A boolean gap mask is
+computed once and reused for every subsequent gap statistic. For each column, the
+non-gap residues are tallied into a Counter, the empirical probability vector is
+derived, and the Shannon entropy is normalised by $\log_2(\min(20, k))$, where $k$
+is the number of distinct residues observed in the column. The conservation score
+reported to the user is $1 - \hat{H}$, so a fully conserved column scores one and a
+maximally entropic column scores zero. A column is flagged as highly conserved when
+the most-frequent residue accounts for at least ninety per cent of the non-gap
+positions, matching a threshold familiar to bioinformaticians inspecting conserved
+binding-domain signatures. The amino-acid composition is finally aggregated by
+biochemical class --- hydrophobic, polar, acidic, basic, and special --- using a
+small lookup table keyed on the upper-case residue character.
+
+The engine is deterministic, side-effect-free, and operates in a single pass over
+the alignment matrix, so its time complexity is $O(N \cdot L)$ where $N$ is the
+number of sequences and $L$ is the alignment length. For the p53 ClustalO dataset
+($N = 34$, $L = 426$) the full statistic vector is produced in well under a hundred
+milliseconds on a modern laptop, comfortably within the one-second update budget set
+by the platform's reactive design.
+
+\subsection{Data-Grounded AI Assistant}
+
+The novelty of the AI-assistant module is not in the language model itself --- the
+project uses an off-the-shelf Groq-hosted LLaMA~3.1 8B Instant --- but in how the
+system prompt is constructed. On every user turn, the chat callback first computes
+the alignment statistics for the currently loaded dataset, then formats those
+statistics into the system prompt: dataset title, dataset description, sequence
+count, alignment length, alignment status, overall gap fraction, mean conservation
+score, number of high-conservation columns, and a short sample of the organisms
+represented. The system prompt explicitly instructs the model to treat these values
+as ground truth and to refuse to invent contradictory facts.
+
+This design choice produces a marked qualitative improvement in response accuracy
+compared with an unprompted query against the same model. When the user asks "what
+fraction of this alignment is gappy?", the assistant quotes the platform's own
+computed value (\textit{e.g.}\ ``approximately thirteen per cent'') rather than a
+generic plausible-sounding figure. When the user asks about an organism present in
+the dataset, the assistant treats the alignment as the authoritative source for its
+existence and avoids hallucinating unrelated species. The conversational history is
+truncated to the last twenty exchanges to keep the request payload small while
+preserving enough context for coherent multi-turn dialogue.
+
+The user's API key is captured in a password-style input field on the assistant
+tab and stored in the browser's session storage via a Dash \texttt{dcc.Store}. It
+is never persisted to disk on the server; it travels only as far as the request to
+\texttt{api.groq.com} on the user's behalf.
+
+\subsection{Parallel Species-Context Fetcher}
+
+The species-context tab presents one card per organism in the active dataset, each
+card carrying a Wikipedia thumbnail and a short extract pulled from the Wikipedia
+REST API. A naive sequential implementation would issue thirty-four HTTP requests in
+series for the p53 dataset, accumulating roughly ten seconds of network latency on
+a cold cache --- well outside the platform's one-second update budget.
+
+The implementation therefore uses a fixed-size thread pool of eight workers to
+dispatch the requests in parallel, and a module-level dictionary as an in-memory
+cache keyed on the species name. After the first dataset switch, every subsequent
+visit to the species tab returns instantly because the cache has already been
+populated. The fetcher is also defensive: a four-second timeout is applied to each
+request, and any exception is silently absorbed into a placeholder
+\texttt{SpeciesInfo} object marked as \emph{not found}. This guarantees that a
+single Wikipedia outage cannot block the entire tab from rendering; in the worst
+case, a few cards display the fallback glyph instead of a thumbnail.
+
+The species mapping itself is constructed at parse time from the FASTA headers.
+For UniProt-style p53 headers, the organism Latin name is read from the
+\texttt{OS=} field. For UniProt mnemonic headers in the ferredoxin dataset, a small
+hand-curated lookup table maps the four-to-five-letter species code to the binomial
+Latin name and a more familiar common name --- so that, for example, \texttt{ARATH}
+becomes \emph{Arabidopsis thaliana} (Thale cress).
+
+\subsection{Reactive Alignment Renderer}
+
+The alignment renderer is the most heavily wired callback in the platform: it has
+ten inputs (the dataset dropdown, the colorscale, the overview mode, four
+display-toggle radios, the tile-width slider, and a hidden uploaded-dataset store),
+two outputs (the alignment-chart container and the quick-statistics chip strip),
+and runs on every change to any input.
+
+The renderer first resolves the active dataset, choosing between a preset and the
+uploaded dataset depending on the dropdown state. It then computes alignment
+statistics, derives a height that scales with the sequence count so that 34 rows
+fit without crushing, and instantiates a \texttt{dash\_bio.AlignmentChart}
+component with all the user's display options applied. A subtle but important
+detail surfaced during integration: \texttt{dbc.Tabs} keeps inactive tab content in
+the DOM with \texttt{display:none}, which means the chart's container reports a
+width of zero pixels at the moment the React component mounts. Without an explicit
+\texttt{width} prop the chart would lay itself out at minimum width and never
+re-measure when the user switched to its tab. Passing an explicit width of fifteen
+hundred pixels at construction time, combined with a horizontally scrollable host
+container, was the cleanest fix and the one finally adopted.
+
+\section{Reproducibility of Figures}
+
+All figures in this report were generated by a single Julia script under
+\texttt{report/julia/}, using CairoMakie and a custom dark-mode theme. The script
+parses the same FASTA files that the running application uses, recomputes the
+alignment statistics with a Julia implementation that mirrors the Python engine,
+and emits each figure as a vector PDF for inclusion in this document. Re-running
+the script at any later date will reproduce every figure deterministically, with
+the exception of the Wikipedia-derived species cards, which depend on live HTTP
+fetches.

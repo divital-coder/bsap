@@ -1,0 +1,35 @@
+\chapter*{ABSTRACT}
+\addcontentsline{toc}{chapter}{Abstract}
+
+The \emph{Bioinformatics Sequence Alignment Analysis Platform} (BSAP) is an
+interactive, browser-based system for visualising, quantifying, and interpreting Multiple Sequence
+Alignments (MSAs) of genomic and proteomic sequences. Existing MSA tools either require local
+installation and significant domain expertise (\textit{e.g.}\ Jalview, MEGA), or provide visualisation
+without integrated quantitative analysis or interpretation support. BSAP addresses this gap by
+unifying three capabilities in a single dashboard: a WebGL-accelerated alignment viewer
+(\texttt{dash\_bio.AlignmentChart}) capable of rendering 34+ sequences across hundreds of columns
+at interactive frame rates; a real-time statistical engine that computes Shannon-entropy-based
+conservation, Maximum-Likelihood-Estimate conservation, column-wise gap fraction, and
+amino-acid composition by biochemical class; and an AI-assisted interpretation module powered
+by the Groq API serving the LLaMA~3.1 8B Instant model.
+
+The platform is implemented in Python~3.12 using Dash 4.0 with Bootstrap (Darkly theme) for
+the user interface, NumPy for the statistical pipeline, the Wikipedia REST API for organism
+context, and the Groq Python SDK for low-latency language-model inference. Three curated FASTA
+datasets ship with the platform: 15 plant ferredoxin sequences (pre-aligned), 34 vertebrate p53
+tumour-suppressor sequences (raw), and the same 34 p53 sequences after Clustal Omega alignment.
+Empirical analysis on the p53 ClustalO dataset shows a mean conservation score of 0.528,
+an overall gap fraction of 12.97\%, and 101 columns with conservation $\geq 0.90$, revealing
+the expected highly-conserved DNA-binding domain.
+
+The contribution of this work is threefold: (i) the integration of large-language-model
+interpretation into an interactive MSA viewer using a strict, data-grounded system prompt; (ii) a
+species-context layer that links each sequence row in the alignment to a Wikipedia thumbnail and
+summary, lowering the cognitive distance between an abstract sequence and the organism it came
+from; and (iii) a polished, deployable Dash application that runs entirely on freely available open-source
+infrastructure, making it suitable for both pedagogical use in undergraduate
+bioinformatics courses and lightweight research use by interdisciplinary scientists.
+
+\vspace{1em}
+\noindent\textbf{Keywords:} Multiple Sequence Alignment, Bioinformatics, Shannon Entropy,
+Conservation Score, Dash, AI-assisted interpretation, LLaMA~3.1, p53, Ferredoxin.

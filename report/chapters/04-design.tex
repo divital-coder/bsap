@@ -1,0 +1,128 @@
+\chapter{Design and Architecture}
+\label{chap:design}
+
+\section{Work Breakdown Structure}
+
+The project was decomposed into four high-level work packages, each owning a coherent slice of
+the system:
+
+\begin{enumerate}
+\item \textbf{WBS-1.\ Platform foundation.} Project scaffolding, virtual environment, dependency
+manifest, custom-themed header, sticky control bar, tabbed dashboard layout (Overview,
+Alignment, Analysis, Species, AI Assistant), custom CSS atop Bootstrap Darkly.
+\item \textbf{WBS-2.\ Data and statistics layer.} FASTA parser handling both UniProt-mnemonic and
+\texttt{OS=}-style headers, dataset registry, statistical engine (Shannon entropy, MLE
+conservation, gap fraction, AA composition), upload pipeline.
+\item \textbf{WBS-3.\ Context and AI layer.} Wikipedia REST client with in-memory cache,
+parallelised species fetch via thread pool, Groq client wrapper with data-grounded system prompt,
+multi-turn chat callbacks, browser-side persistence of API key.
+\item \textbf{WBS-4.\ Reporting and reproducibility.} Julia + CairoMakie figure-generation
+pipeline, \LaTeX{} project for the final report, IEEE-format bibliography.
+\end{enumerate}
+
+\section{System Architecture}
+
+The platform follows a classical three-tier architecture, instantiated in pure Python via Dash:
+
+\begin{itemize}
+\item \textbf{Presentation tier.} HTML / React component tree assembled by Dash from Python
+declarations, styled by a Bootstrap Darkly theme overlaid with a custom \texttt{style.css}.
+\item \textbf{Application tier.} Dash callbacks running in the Flask backend; these orchestrate
+the FASTA parser, the statistical engine, the Wikipedia client, and the Groq client in response
+to user inputs.
+\item \textbf{Data and external-services tier.} Three curated FASTA files on disk, two external
+HTTP services (Wikipedia REST and Groq Cloud), and an in-memory cache for species summaries.
+\end{itemize}
+
+Figure~\ref{fig:architecture} shows the complete architecture and the principal data paths.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_architecture.pdf}
+\caption{System architecture. Solid arrows show synchronous data flow; the visual layer
+(\texttt{dash\_bio.AlignmentChart} + Plotly graphs) is rendered client-side via WebGL.}
+\label{fig:architecture}
+\end{figure}
+
+\section{Module Design}
+
+The application is organised as eight Python modules with clearly delineated responsibilities.
+Figure~\ref{fig:modules} shows their relationships; Table~\ref{tab:modules} states each module's
+role and key public symbols.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_modules.pdf}
+\caption{Module dependency diagram. Arrows denote ``imports from'' relationships.}
+\label{fig:modules}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Application modules and responsibilities.}
+\label{tab:modules}
+\begin{tabular}{|p{0.18\textwidth}|p{0.43\textwidth}|p{0.27\textwidth}|}
+\hline
+\textbf{Module} & \textbf{Responsibility} & \textbf{Key public symbols}\\ \hline
+\texttt{main.py}    & Application factory and entry point. Composes the Dash app, attaches the
+                      Darkly theme, registers callbacks, exposes the Flask \texttt{server}. &
+                      \texttt{create\_app}, \texttt{app}, \texttt{server} \\ \hline
+\texttt{layout.py}  & Declarative layout. Builds the branded header, sticky control bar, and the
+                      five content tabs. &
+                      \texttt{build\_layout}, \texttt{COLORSCALES}\\ \hline
+\texttt{callbacks.py} & All reactive interactivity: dataset switch, alignment render, statistics
+                      panel, species grid, chat send, FASTA upload. &
+                      \texttt{register} \\ \hline
+\texttt{data.py}    & FASTA parsing for both UniProt mnemonic and \texttt{OS=}-style headers,
+                      dataclasses for \texttt{Sequence} and \texttt{Dataset}, registry of preset
+                      datasets, upload parser. &
+                      \texttt{Dataset}, \texttt{load\_all\_datasets} \\ \hline
+\texttt{stats.py}   & Vectorised statistical engine: Shannon entropy, MLE conservation, gap
+                      fraction, AA composition by class. &
+                      \texttt{compute\_stats}, \texttt{AlignmentStats}\\ \hline
+\texttt{wiki.py}    & Wikipedia REST client with thread-safe in-memory cache. &
+                      \texttt{fetch\_species}, \texttt{SpeciesInfo}\\ \hline
+\texttt{groq\_client.py} & Groq SDK wrapper, system-prompt builder, chat function with
+                      conversational memory. &
+                      \texttt{build\_system\_prompt}, \texttt{chat}\\ \hline
+\texttt{assets/style.css} & Custom dark theme overrides, animated header mark, species cards,
+                      chat bubbles, scrollable chart host. & --- \\ \hline
+\end{tabular}
+\end{table}
+
+\section{User Activity Flow}
+
+Figure~\ref{fig:activity} traces the dominant user journey through the platform: from arrival to
+either AI-assisted analysis or session end.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{fig_activity.pdf}
+\caption{Activity diagram of the principal user flow.}
+\label{fig:activity}
+\end{figure}
+
+\section{Data Model}
+
+The data model is intentionally simple. Two dataclasses (\texttt{Sequence}, \texttt{Dataset}) carry
+parsed FASTA information through the system; \texttt{AlignmentStats} carries the output of the
+statistical engine. No database is used --- the curated datasets are read from disk on import,
+uploaded datasets live in a Dash \texttt{dcc.Store} keyed to the user's browser session, and the
+species cache lives in a module-level dictionary.
+
+\begin{table}[H]
+\centering
+\caption{Principal data structures used by the application.}
+\label{tab:data}
+\begin{tabular}{|p{0.22\textwidth}|p{0.68\textwidth}|}
+\hline
+\textbf{Type} & \textbf{Fields}\\ \hline
+\texttt{Sequence}        & \texttt{raw\_header, accession, species\_latin, species\_common, sequence}\\ \hline
+\texttt{Dataset}         & \texttt{key, title, description, is\_aligned, sequences, raw\_fasta}\\ \hline
+\texttt{AlignmentStats}  & \texttt{n\_sequences, alignment\_length, total\_residues,
+                          gap\_fraction\_per\_column, overall\_gap\_fraction, shannon\_entropy,
+                          conservation\_score, mle\_conservation, high\_conservation\_columns,
+                          aa\_composition, class\_composition}\\ \hline
+\texttt{SpeciesInfo}     & \texttt{title, extract, thumbnail\_url, page\_url, found}\\ \hline
+\end{tabular}
+\end{table}

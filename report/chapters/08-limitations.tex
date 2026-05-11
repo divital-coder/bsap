@@ -1,0 +1,82 @@
+\chapter{Limitations and Future Work}
+\label{chap:future}
+
+\section{Known Limitations}
+
+The platform delivered by this project is internally consistent and serves its intended use cases
+well, but several limitations are deliberately noted here so they may inform future work.
+
+\begin{description}[leftmargin=2em,style=nextline]
+\item[L1.\ No server-side alignment.] The platform analyses pre-aligned sequences. It does not
+itself execute ClustalW, MUSCLE, or Clustal Omega. Users wishing to align raw sequences must do
+so externally and upload the resulting FASTA.
+
+\item[L2.\ Cream-coloured chart background.] The internal background of
+\texttt{dash\_bio.AlignmentChart} is a fixed light cream that sits inside our dark dashboard.
+Changing this requires forking the underlying \texttt{react-alignment-viewer} component and
+rebuilding the JavaScript bundle, which was outside the scope of this project.
+
+\item[L3.\ Species-context limited to 24 organisms per dataset.] To bound page-load latency, the
+species-context tab fetches at most 24 organisms even if the dataset contains more. For larger
+alignments this hides species below the cap.
+
+\item[L4.\ AI assistant uses a single model.] The chat module is hard-wired to
+\texttt{llama-3.1-8b-instant}. A drop-down for choosing among Groq-hosted models (or alternative
+providers) would be a low-friction extension.
+
+\item[L5.\ No phylogenetic tree.] Comparative biology workflows often pair an MSA with a tree.
+The platform does not currently compute or display phylogenetic trees.
+
+\item[L6.\ No UniProt / NCBI search.] Users supply their own FASTA files. Direct search by
+accession or keyword against UniProt or NCBI is not yet implemented.
+
+\item[L7.\ No Playwright tests committed.] The synopsis listed Playwright as a planned dependency
+for end-to-end browser tests; the integration matrix in Chapter~\ref{chap:test} was instead
+exercised manually for this submission. Automated browser tests are scheduled as the first
+follow-up task.
+\end{description}
+
+\section{Future Work}
+
+The roadmap below decomposes into low-cost incremental improvements (which can be added in a few
+days) and larger research extensions.
+
+\subsection*{Near-term enhancements}
+
+\begin{description}[leftmargin=2em,style=nextline]
+\item[F1.] Server-side ClustalW / Clustal Omega / MUSCLE execution. Integrate Biopython's
+\texttt{ClustalwCommandline} or call the EBI REST API to align raw FASTA in-place.
+\item[F2.] Phylogenetic tree construction (Neighbour-Joining and UPGMA) directly from the
+alignment, rendered with the Plotly tree component.
+\item[F3.] UniProt / NCBI accession search. Allow users to enter \texttt{P04637} (human p53) and
+have the platform fetch the sequence + close homologs.
+\item[F4.] Model selector and temperature slider for the AI assistant.
+\item[F5.] Export of analysis results (statistics + plots) to a one-page PDF report.
+\item[F6.] Playwright end-to-end tests committed under \texttt{app/tests/} and wired into a CI
+workflow.
+\end{description}
+
+\subsection*{Research extensions}
+
+\begin{description}[leftmargin=2em,style=nextline]
+\item[F7.] AlphaFold/ESMFold structure overlay. Map the per-column conservation score onto the
+predicted 3D structure of a representative sequence; export a coloured PDB suitable for use in
+NGL Viewer or PyMOL.
+\item[F8.] Variant-effect prediction. Use a protein-language model (ESM-2 or ProteinBERT) to
+score every possible single-residue substitution at every column, exposing the heatmap as a new
+overlay on the alignment.
+\item[F9.] Multi-user collaborative sessions. Replace the per-browser \texttt{dcc.Store} with a
+session-scoped backing store (Redis or PostgreSQL) and add a sharing URL for read-only views.
+\item[F10.] Domain-specific fine-tuning of the assistant's system prompt using a small set of
+expert-vetted Q\&A pairs, with retrieval over a corpus of bioinformatics papers and methods.
+\end{description}
+
+\section{Closing Remarks}
+
+The Bioinformatics Sequence Alignment Analysis Platform meets the objectives stated in
+Section~\ref{chap:problem} and demonstrates that a small, focused undergraduate project can
+deliver a deployable analytical dashboard combining classical bioinformatics methods with modern
+LLM-based interpretation. The codebase is intentionally small, the architecture is deliberately
+flat, and each future enhancement listed above can be added without restructuring. The platform
+is ready to serve as a foundation both for further academic exploration and for use as a teaching
+aid in undergraduate bioinformatics courses.

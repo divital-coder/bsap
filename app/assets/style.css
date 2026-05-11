@@ -1,0 +1,334 @@
+/* ---------- root + base ---------- */
+:root {
+    --bsap-bg-0: #0b1020;
+    --bsap-bg-1: #11172e;
+    --bsap-bg-2: #161e3d;
+    --bsap-fg: #eef1ff;
+    --bsap-muted: #a1a8c3;
+    --bsap-accent: #6c9bff;
+    --bsap-accent-2: #b478ff;
+    --bsap-accent-3: #46d9b8;
+    --bsap-danger: #ef5350;
+    --bsap-warning: #f7b955;
+    --bsap-card: rgba(255,255,255,0.04);
+    --bsap-card-border: rgba(255,255,255,0.08);
+    --bsap-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+
+html, body, #react-entry-point, ._dash-undo-redo {
+    background: radial-gradient(1200px 800px at 20% -10%, #1a2350 0%, var(--bsap-bg-0) 60%) fixed,
+                linear-gradient(180deg, var(--bsap-bg-0) 0%, #070a18 100%) fixed;
+    color: var(--bsap-fg);
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+}
+
+.bsap-shell { padding-bottom: 2rem; }
+.bsap-main { max-width: 1500px; padding-top: 1.25rem; }
+
+/* ---------- header ---------- */
+.bsap-header {
+    position: relative;
+    overflow: hidden;
+    padding: 2rem 1.5rem 1.6rem;
+    border-bottom: 1px solid var(--bsap-card-border);
+    background: linear-gradient(120deg, rgba(108,155,255,0.10) 0%, rgba(180,120,255,0.10) 50%, rgba(70,217,184,0.10) 100%);
+}
+.bsap-header-glow {
+    position: absolute; inset: -40% -10% auto auto;
+    width: 60%; height: 240%;
+    background: radial-gradient(closest-side, rgba(108,155,255,0.35), transparent 70%);
+    filter: blur(40px);
+    pointer-events: none;
+}
+.bsap-header-inner {
+    max-width: 1500px; margin: 0 auto;
+    display: flex; align-items: center; gap: 1.4rem;
+    position: relative;
+}
+.bsap-header-mark {
+    width: 64px; height: 64px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--bsap-accent), var(--bsap-accent-2));
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 24px rgba(108,155,255,0.45), inset 0 0 0 1px rgba(255,255,255,0.18);
+    position: relative;
+}
+.bsap-mark-text {
+    font-weight: 800; font-size: 1.05rem; letter-spacing: 1px; color: white;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+}
+.bsap-mark-pulse {
+    position: absolute; right: -4px; top: -4px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--bsap-accent-3);
+    box-shadow: 0 0 0 0 rgba(70,217,184,0.7);
+    animation: bsap-pulse 1.8s ease-out infinite;
+}
+@keyframes bsap-pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(70,217,184,0.6); }
+    70%  { box-shadow: 0 0 0 14px rgba(70,217,184,0); }
+    100% { box-shadow: 0 0 0 0 rgba(70,217,184,0); }
+}
+.bsap-header-titles { flex: 1; }
+.bsap-title {
+    margin: 0; font-size: 1.65rem; font-weight: 700; letter-spacing: -0.01em;
+    background: linear-gradient(90deg, #ffffff 0%, #cdd6ff 60%, #b6f5e3 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.bsap-subtitle {
+    color: var(--bsap-muted); font-size: 0.95rem; margin-top: 0.2rem;
+}
+.bsap-header-meta {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 0.4rem;
+}
+.bsap-chip {
+    background: linear-gradient(120deg, rgba(108,155,255,0.25), rgba(180,120,255,0.25));
+    border: 1px solid rgba(255,255,255,0.16);
+    padding: 0.35rem 0.7rem; border-radius: 999px;
+    font-size: 0.78rem; letter-spacing: 0.4px;
+}
+.bsap-chip-faint {
+    color: var(--bsap-muted);
+    border: 1px solid var(--bsap-card-border);
+    padding: 0.3rem 0.7rem; border-radius: 999px; font-size: 0.75rem;
+}
+
+/* ---------- control bar ---------- */
+.bsap-controlbar {
+    background: var(--bsap-card) !important;
+    border: 1px solid var(--bsap-card-border) !important;
+    border-radius: 14px !important;
+    backdrop-filter: blur(8px);
+    box-shadow: var(--bsap-shadow);
+}
+.bsap-control-label {
+    color: var(--bsap-muted);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 0.4rem;
+}
+.bsap-quickstats { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.bsap-chip-stat {
+    display: inline-flex; gap: 0.45rem; align-items: baseline;
+    background: rgba(255,255,255,0.05); padding: 0.4rem 0.7rem;
+    border-radius: 10px; border: 1px solid var(--bsap-card-border);
+    font-size: 0.85rem;
+}
+.bsap-chip-stat-label { color: var(--bsap-muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.bsap-chip-stat-value { font-weight: 600; color: var(--bsap-fg); }
+
+/* ---------- dropdowns ---------- */
+.Select-control, .bsap-dropdown .Select-control,
+.bsap-dropdown .Select-menu-outer {
+    background-color: rgba(255,255,255,0.06) !important;
+    border-color: var(--bsap-card-border) !important;
+    color: var(--bsap-fg) !important;
+}
+.Select-value-label, .Select-placeholder, .Select-input > input {
+    color: var(--bsap-fg) !important;
+}
+.Select-menu-outer { background-color: #1a2240 !important; }
+.VirtualizedSelectFocusedOption { background-color: rgba(108,155,255,0.25) !important; color: white !important; }
+
+/* ---------- tabs ---------- */
+.bsap-tabs .nav-link {
+    color: var(--bsap-muted) !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 0.7rem 1.1rem;
+    font-weight: 500;
+    border-bottom: 2px solid transparent !important;
+    transition: color 160ms ease, border-color 160ms ease;
+}
+.bsap-tabs .nav-link:hover { color: var(--bsap-fg) !important; }
+.bsap-tabs .nav-link.active {
+    color: var(--bsap-fg) !important;
+    background: transparent !important;
+    border-bottom-color: var(--bsap-accent) !important;
+}
+.bsap-tabs { border-bottom: 1px solid var(--bsap-card-border); }
+
+.bsap-tab-card {
+    background: var(--bsap-card) !important;
+    border: 1px solid var(--bsap-card-border) !important;
+    border-radius: 16px !important;
+    margin-top: 1rem;
+    box-shadow: var(--bsap-shadow);
+}
+
+.bsap-section-title { font-weight: 600; margin-bottom: 0.5rem; }
+.bsap-section-subtitle { font-weight: 600; color: var(--bsap-muted); margin-bottom: 0.5rem; font-size: 0.95rem; }
+.bsap-lede { color: var(--bsap-fg); opacity: 0.85; max-width: 70ch; }
+.bsap-muted { color: var(--bsap-muted); }
+.bsap-hr { border-color: var(--bsap-card-border); margin: 1.4rem 0; }
+
+/* ---------- feature cards ---------- */
+.bsap-feature {
+    background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02)) !important;
+    border: 1px solid var(--bsap-card-border) !important;
+    border-radius: 14px !important;
+    height: 100%;
+    transition: transform 200ms ease, border-color 200ms ease;
+}
+.bsap-feature:hover { transform: translateY(-2px); border-color: rgba(108,155,255,0.5) !important; }
+.bsap-feature-glyph { font-size: 1.6rem; margin-bottom: 0.4rem; }
+.bsap-feature-title { font-weight: 600; }
+.bsap-feature-body { color: var(--bsap-muted); margin-bottom: 0; font-size: 0.93rem; }
+
+/* ---------- upload ---------- */
+.bsap-upload {
+    border: 1.5px dashed var(--bsap-card-border) !important;
+    border-radius: 14px;
+    padding: 1.5rem;
+    text-align: center;
+    background: rgba(255,255,255,0.02);
+    color: var(--bsap-muted);
+    cursor: pointer;
+    transition: all 200ms ease;
+}
+.bsap-upload:hover { border-color: var(--bsap-accent) !important; color: var(--bsap-fg); background: rgba(108,155,255,0.06); }
+.bsap-upload-icon { font-size: 1.4rem; margin-bottom: 0.4rem; }
+.bsap-upload-feedback { margin-top: 0.6rem; }
+
+/* ---------- alignment viewer host ---------- */
+.bsap-chart-host {
+    border: 1px solid var(--bsap-card-border);
+    border-radius: 12px;
+    padding: 0.4rem;
+    background: rgba(0,0,0,0.18);
+    width: 100%;
+    margin-top: 1rem;
+    overflow-x: auto;     /* scroll if chart > container width */
+    overflow-y: visible;
+}
+
+/* Aggressively hide every variant of the Plotly modebar (camera/zoom/pan icons, logo) */
+.bsap-chart-host .modebar,
+.bsap-chart-host .modebar-container,
+.bsap-chart-host .modebar-group,
+.bsap-chart-host a.modebar-btn,
+.bsap-chart-host .plotlyjsicon,
+.bsap-chart-host [data-title="Produced with Plotly"] {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+.bsap-toolbar {
+    background: rgba(255,255,255,0.03) !important;
+    border: 1px solid var(--bsap-card-border) !important;
+    border-radius: 12px !important;
+    margin-top: 0.6rem;
+    margin-bottom: 0.6rem;
+}
+
+.bsap-controlblock { margin-bottom: 0.4rem; }
+
+/* ---------- analysis cards ---------- */
+.bsap-stat-cards {
+    display: grid; gap: 0.8rem;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    margin-bottom: 0.5rem;
+}
+.bsap-statcard {
+    background: linear-gradient(180deg, rgba(108,155,255,0.10), rgba(255,255,255,0.02)) !important;
+    border: 1px solid var(--bsap-card-border) !important;
+    border-radius: 12px !important;
+}
+.bsap-statcard-title { color: var(--bsap-muted); font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.1em; }
+.bsap-statcard-value { font-size: 1.6rem; font-weight: 700; margin-top: 0.2rem; }
+.bsap-statcard-sub { color: var(--bsap-muted); font-size: 0.78rem; }
+
+/* ---------- species grid ---------- */
+.bsap-species-grid {
+    display: grid; gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+.bsap-species-card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01)) !important;
+    border: 1px solid var(--bsap-card-border) !important;
+    border-radius: 14px !important;
+    overflow: hidden;
+    transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+.bsap-species-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(108,155,255,0.55) !important;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+}
+.bsap-species-thumb {
+    width: 100%; height: 160px; object-fit: cover;
+    display: block;
+}
+.bsap-species-thumb-empty {
+    width: 100%; height: 160px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.4rem;
+    background: linear-gradient(120deg, rgba(108,155,255,0.18), rgba(180,120,255,0.18));
+}
+.bsap-species-title { font-weight: 600; margin-bottom: 0.1rem; }
+.bsap-species-sub { color: var(--bsap-muted); font-size: 0.85rem; font-style: italic; margin-bottom: 0.5rem; }
+.bsap-species-extract { color: var(--bsap-fg); opacity: 0.85; font-size: 0.88rem; line-height: 1.45; }
+.bsap-species-acc { color: var(--bsap-muted); font-size: 0.75rem; margin-top: 0.5rem; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+
+/* ---------- chat ---------- */
+.bsap-suggestions { display: flex; flex-wrap: wrap; }
+.bsap-chatlog {
+    display: flex; flex-direction: column; gap: 0.7rem;
+    max-height: 520px; overflow-y: auto;
+    padding: 0.6rem; border-radius: 12px;
+    background: rgba(0,0,0,0.25);
+    border: 1px solid var(--bsap-card-border);
+}
+.bsap-chat-empty { padding: 1rem; text-align: center; }
+.bsap-msg { padding: 0.7rem 0.9rem; border-radius: 12px; max-width: 92%; }
+.bsap-msg-user {
+    align-self: flex-end;
+    background: linear-gradient(120deg, rgba(108,155,255,0.30), rgba(180,120,255,0.30));
+    border: 1px solid rgba(108,155,255,0.4);
+}
+.bsap-msg-assistant {
+    align-self: flex-start;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--bsap-card-border);
+}
+.bsap-msg-role { font-size: 0.73rem; color: var(--bsap-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.3rem; }
+.bsap-msg-body p { margin-bottom: 0.4rem; }
+.bsap-msg-body p:last-child { margin-bottom: 0; }
+.bsap-msg-body code { background: rgba(0,0,0,0.4); padding: 1px 5px; border-radius: 4px; }
+.bsap-error { color: var(--bsap-danger); }
+
+/* ---------- footer ---------- */
+.bsap-footer {
+    margin-top: 2.5rem; padding-top: 1.4rem;
+    border-top: 1px solid var(--bsap-card-border);
+    color: var(--bsap-muted); font-size: 0.83rem;
+    text-align: center;
+}
+.bsap-dot { margin: 0 0.5rem; }
+
+/* ---------- form inputs ---------- */
+input.form-control, .form-control {
+    background-color: rgba(255,255,255,0.06) !important;
+    color: var(--bsap-fg) !important;
+    border-color: var(--bsap-card-border) !important;
+}
+input.form-control::placeholder { color: var(--bsap-muted) !important; }
+input.form-control:focus, .form-control:focus {
+    border-color: var(--bsap-accent) !important;
+    box-shadow: 0 0 0 0.2rem rgba(108,155,255,0.25) !important;
+}
+.btn-primary {
+    background: linear-gradient(120deg, var(--bsap-accent), var(--bsap-accent-2)) !important;
+    border: none !important;
+}
+.btn-primary:hover { filter: brightness(1.08); }
+
+/* ---------- responsiveness ---------- */
+@media (max-width: 900px) {
+    .bsap-header-inner { flex-direction: column; align-items: flex-start; gap: 1rem; }
+    .bsap-header-meta { align-items: flex-start; }
+}

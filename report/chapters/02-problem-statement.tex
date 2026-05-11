@@ -1,0 +1,81 @@
+\chapter{Problem Statement}
+\label{chap:problem}
+
+\section{Problem Definition}
+
+Despite the maturity of the underlying algorithms (Needleman--Wunsch, Smith--Waterman, ClustalW,
+Clustal Omega, MUSCLE), the day-to-day experience of analysing a Multiple Sequence Alignment
+remains unnecessarily friction-laden for non-specialist users. We identify four concrete pain
+points.
+
+\subsection*{P1.\ Desktop-only tooling}
+The most powerful, feature-complete MSA editors --- Jalview~\cite{waterhouse2009jalview} and
+MEGA-X~\cite{kumar2018megax} --- are desktop applications. They require download, installation,
+periodic updates, and platform-specific configuration. For interdisciplinary users (clinicians,
+ecologists, undergraduate students) this barrier is not theoretical; it is the most common reason
+for falling back to static screenshots in publications and lecture slides.
+
+\subsection*{P2.\ Visualisation decoupled from quantitative analysis}
+Most browser-based MSA viewers (\textit{e.g.}\ MView, AliView web versions) display sequences but
+do not natively compute conservation scores, gap statistics, or amino-acid composition. Users
+must export the alignment, run a separate tool such as a custom script or a Bio\-Python notebook
+to compute these metrics, and then mentally re-correlate the numerical output with the visual
+display. This round-trip introduces friction and a real risk of file-drift errors.
+
+\subsection*{P3.\ No interpretive layer}
+Existing tools assume the user knows what a Shannon-entropy conservation score of $0.34$
+\textit{means} biologically, why a particular column has a gap fraction of $0.85$, or whether the
+ClustalW alignment of a particular family is reliable in a particular region. Non-specialists ---
+and indeed many specialists working outside their immediate sub-field --- benefit enormously
+from a brief, contextual, plain-language explanation. Until very recently, there was no practical
+way to provide such explanations on demand without a human expert.
+
+\subsection*{P4.\ Sequence rows divorced from biological context}
+An MSA presents each sequence as a string over an amino-acid or nucleotide alphabet, labelled by
+an accession code (\textit{e.g.}\ \texttt{P53\_HUMAN}). Even biologists often cannot recall, on the spot,
+that \texttt{P53\_TUPBE} is the tree shrew or \texttt{P53\_ORYLA} is the Japanese rice fish.
+The cognitive distance between the symbol and the organism dilutes the impact of the
+visualisation, particularly in pedagogical settings.
+
+\section{Objectives}
+
+The objectives of this project, derived directly from the problem statement above and constrained
+by the time and resources available for an undergraduate final-year project, are:
+
+\begin{enumerate}
+\item \textbf{O1.} Design and implement a zero-installation, browser-based dashboard for MSA
+      analysis that is responsive at sequence counts and alignment lengths typical of comparative
+      genomics ($\sim$50 sequences, $\sim$500 columns).
+\item \textbf{O2.} Provide a high-fidelity alignment viewer supporting at least 14 industry-standard
+      colorscales (Clustal, Clustal2, Hydrophobicity, Zappo, Taylor, Buried, Cinema, Helix, Lesk,
+      Mae, Nucleotide, Purine, Strand, Turn) and overview navigation modes (heatmap minimap and
+      slider).
+\item \textbf{O3.} Implement a real-time statistical engine computing Shannon-entropy-normalised
+      conservation, MLE conservation, column-wise gap fraction, high-conservation column
+      identification, and amino-acid composition by biochemical class --- all updated reactively
+      when the user switches dataset.
+\item \textbf{O4.} Integrate an AI-assisted interpretation module using the Groq API with
+      LLaMA~3.1 8B Instant. The module must construct its system prompt from live alignment
+      statistics and refuse to invent contradictory facts.
+\item \textbf{O5.} Provide a species-context layer that fetches a Wikipedia thumbnail and summary
+      for each organism present in the loaded dataset, linking abstract sequence rows to concrete
+      organisms.
+\item \textbf{O6.} Ship a polished, professionally branded user interface that does not
+      conspicuously advertise any underlying framework or library, suitable for use as a
+      portfolio-grade demonstration project.
+\end{enumerate}
+
+\section{Boundaries of the Project}
+
+To keep the scope tractable, the project explicitly excludes the following items, several of which
+are revisited as future work in Chapter~\ref{chap:future}:
+
+\begin{itemize}
+\item Server-side execution of MSA algorithms (ClustalW, MUSCLE). Users supply already-aligned
+      FASTA files; the platform analyses them but does not compute the alignment itself in this
+      release.
+\item Construction of phylogenetic trees from the alignment (planned future enhancement).
+\item Mapping of conservation scores onto predicted 3-D protein structures (would require
+      integration with AlphaFold or ESMFold, scheduled as future work).
+\item Multi-user collaborative sessions; the current platform is single-user per browser.
+\end{itemize}

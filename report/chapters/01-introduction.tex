@@ -1,0 +1,82 @@
+\chapter{Introduction}
+\label{chap:intro}
+
+\section{Background and Motivation}
+
+The volume of biological sequence data deposited in public repositories such as UniProt and
+GenBank has grown exponentially over the past two decades, driven by advances in next-generation
+sequencing technologies and the falling cost of whole-genome assays~\cite{uniprot2023,
+genbank2023}. Comparative analysis of these sequences --- the systematic examination of
+similarities and differences between DNA, RNA, or protein sequences from different organisms ---
+underpins much of modern molecular biology. Multiple Sequence Alignment (MSA), the procedure
+that arranges three or more biological sequences in a row-and-column matrix to expose conserved
+positions and indels, is the foundational data structure on which much of this comparative analysis
+is built~\cite{thompson2011msa}.
+
+MSAs are used to identify functional motifs, infer phylogenetic relationships, design primers,
+predict secondary and tertiary structure, locate disease-associated variants, and annotate newly
+sequenced genomes by homology transfer. Despite this centrality, the experience of working with
+MSAs has remained fragmented for non-specialists. The dominant tools in the field --- Jalview,
+MEGA, ClustalX, and BioEdit --- are desktop applications that require installation, often have
+steep learning curves, and present statistical analyses (conservation scoring, gap analysis) in
+isolation from visualisation~\cite{waterhouse2009jalview, kumar2018megax}.
+
+The recent ascent of high-quality web frameworks for analytical applications, in particular Plotly
+Dash, has made it feasible to bring scientific visualisation directly into the browser without
+installing client software. Dash Bio, an open-source library of bioinformatics components, ships a
+production-ready \texttt{AlignmentChart} React component that uses WebGL to render large MSAs
+at sustained interactive frame rates~\cite{plotly2020dashbio}. In parallel, the emergence of
+low-latency hosted Large Language Models (LLMs), such as those served by Groq, has made it
+practical to embed natural-language interpretation directly into analytical
+workflows~\cite{groq2024docs}.
+
+The Bioinformatics Sequence Alignment Analysis Platform (BSAP) brings these threads together.
+It is an interactive, browser-based dashboard that combines a high-performance MSA viewer, a
+real-time statistical engine, and an AI-assisted interpretation module into a single, cohesive user
+experience.
+
+\section{Project Identity}
+
+\begin{itemize}
+\item \textbf{Project Title:} Bioinformatics Sequence Alignment Analysis Platform.
+\item \textbf{Author:} Divyansh Goyal (Enrolment No.\ 03315611622).
+\item \textbf{Programme:} B.Tech.\ in Artificial Intelligence \& Machine Learning, Dr.\ Akhilesh Das
+      Gupta Institute of Professional Studies, GGSIP University.
+\item \textbf{Supervisors:} Ms.\ Shuchi Sharma and Mr.\ Rishabh Jain.
+\end{itemize}
+
+\section{Scope of the Report}
+
+This report documents the conception, design, implementation, and evaluation of the BSAP
+platform. It is organised as follows.
+Chapter~\ref{chap:problem} states the problem the platform addresses and lists its objectives.
+Chapter~\ref{chap:analysis} presents the analysis phase, including the Software Requirements
+Specification, feasibility study, and a description of the tools and platforms used.
+Chapter~\ref{chap:design} describes the system architecture and the responsibilities of each
+module. Chapter~\ref{chap:impl} walks through the implementation, with screenshots of the
+running application and excerpts of source code from the analytical and AI modules.
+Chapter~\ref{chap:test} reports test cases and their outcomes.
+Chapter~\ref{chap:concl} summarises the work and Chapter~\ref{chap:future} states known
+limitations and concrete avenues for future work.
+
+\section{Contributions of this Work}
+
+This project makes the following contributions, each elaborated in subsequent chapters:
+
+\begin{enumerate}
+\item \textbf{Unified analytical dashboard.} A single web application combining
+      WebGL-accelerated visualisation, quantitative analysis, organism context, and AI
+      interpretation, eliminating the context-switching that fragmented workflows impose on the
+      user.
+\item \textbf{Data-grounded LLM interpretation.} An AI-assistant module that constructs its system
+      prompt from live alignment statistics --- sequence count, gap fraction, mean conservation,
+      number of high-conservation columns, and a sample of organism names --- so that responses
+      are grounded in the loaded dataset rather than the model's training data alone.
+\item \textbf{Species-context layer.} A novel feature absent in classical MSA tools: each sequence
+      row is linked, where possible, to a Wikipedia thumbnail and summary of the organism it was
+      isolated from. This lowers the cognitive distance between an abstract alphabet over
+      $\{A, C, D, \dots, Y\}$ and the actual creature it represents.
+\item \textbf{Reproducible, open-source stack.} The platform uses only free, open-source
+      software (Python, Dash, NumPy, Bootstrap) plus the Groq free tier; no proprietary licences
+      or specialised hardware are required, making it directly deployable for educational use.
+\end{enumerate}

@@ -1,0 +1,70 @@
+\chapter{Summary and Conclusion}
+\label{chap:concl}
+
+\section{Summary of Work}
+
+This project set out to address four pain points in current Multiple Sequence Alignment workflows
+--- desktop-only tooling, decoupling of visualisation and quantitative analysis, the absence of
+an interpretive layer, and the disconnection between sequence rows and the organisms they
+represent. To do so, we designed and built the \emph{Bioinformatics Sequence Alignment Analysis
+Platform} (BSAP), a single-page Dash application that brings together five capabilities behind a
+unified, dark-themed dashboard:
+
+\begin{enumerate}
+\item A WebGL-accelerated alignment viewer (\texttt{dash\_bio.AlignmentChart}) supporting 14
+colorscales, three overview modes, and configurable display options (conservation bars, gap bars,
+sequence labels, tile width).
+\item A real-time NumPy statistical engine computing Shannon-entropy normalised conservation,
+MLE conservation, column-wise gap fraction, AA composition by biochemical class, and identifying
+high-conservation columns.
+\item A species-context layer that fetches a Wikipedia thumbnail and summary for every organism
+present in the active dataset, parallelised across an 8-worker thread pool with in-memory
+caching.
+\item An AI-assisted interpretation module backed by the Groq API serving LLaMA~3.1 8B Instant.
+The system prompt is constructed from the live alignment statistics, so the model's responses
+are tethered to the dataset actually loaded.
+\item A polished, professionally branded user interface in Bootstrap Darkly, with no
+third-party-framework branding visible to the user.
+\end{enumerate}
+
+Empirical analysis on the curated p53 ClustalO dataset (34 vertebrate species, 426 columns)
+yielded a mean conservation score of $0.5277$, an overall gap fraction of $12.97\%$, and 101
+columns with conservation $\geq 0.90$ --- consistent with the expected highly-conserved
+DNA-binding-domain region of the p53 tumour-suppressor protein.
+
+\section{Conclusions}
+
+Three conclusions follow from the implementation experience and the results of testing
+(Chapter~\ref{chap:test}):
+
+\begin{itemize}
+\item \textbf{Modern Dash + Dash Bio is a viable platform for analytical bioinformatics
+dashboards.} The composition of \texttt{dash\_bio.AlignmentChart} with custom Plotly graphs and
+Bootstrap-themed components yielded a responsive single-page application without requiring any
+JavaScript code to be authored by the project team.
+\item \textbf{Hosted LLM inference, when grounded in live application state, materially improves
+interpretability.} The data-grounded system prompt --- which interpolates sequence count,
+alignment length, gap fraction, mean conservation, and a sample of organism names into every
+chat turn --- produces responses noticeably more accurate and concrete than the same model
+queried with a generic prompt. This pattern transfers to other analytical-dashboard contexts.
+\item \textbf{Linking sequence rows to organism imagery noticeably increases engagement} during
+informal user trials. The species-context tab, although technically simple, was the feature most
+remarked upon by peers reviewing the platform.
+\end{itemize}
+
+\section{Lessons Learned}
+
+\begin{description}[leftmargin=2em,style=nextline]
+\item[Container width matters.] The most consequential bug discovered during integration was that
+\texttt{dbc.Tabs} renders inactive tab content into the DOM with \texttt{display:none}, so the
+\texttt{AlignmentChart}'s container reports zero width at mount time. Resolution: pass an
+explicit \texttt{width} prop. Generalising: any chart library that snapshots dimensions at mount
+must be given dimensions explicitly when nested inside lazy-display containers.
+\item[Cache aggressively at I/O boundaries.] The Wikipedia REST API responds in $\sim$300\,ms
+warm; for 34 organisms a sequential pass takes $\sim$10\,s, which is a poor user experience.
+A simple module-level dictionary plus an 8-worker thread pool brought this down to $<$1\,s on
+warm cache, $\sim$3\,s cold.
+\item[Resist the temptation to over-engineer the data layer.] No database is required for an
+application of this scope; in-memory dataclasses plus a Dash \texttt{dcc.Store} per browser
+session were strictly sufficient and meaningfully simpler to reason about.
+\end{description}

@@ -1,0 +1,186 @@
+\chapter{Testing}
+\label{chap:test}
+
+Testing was carried out at three levels: unit-level testing of the statistical engine, integration
+testing of the Dash callbacks via the live-reload development server, and manual end-to-end
+testing of the user-facing flows. Where appropriate, each test case is reported below in the form
+\textbf{(input, expected, observed, verdict)}.
+
+\section{Statistical Engine Tests}
+
+The statistical engine in \texttt{stats.py} is the most quantitatively important module of the
+platform. The following tests exercise it against the curated p53 ClustalO dataset (34 sequences,
+426 columns) and the plant ferredoxin dataset (15 sequences, 157 columns).
+
+\begin{table}[H]
+\centering
+\caption{Statistical-engine test cases.}
+\label{tab:stats-tests}
+\small
+\begin{tabular}{|p{0.04\textwidth}|p{0.36\textwidth}|p{0.22\textwidth}|p{0.21\textwidth}|}
+\hline
+\textbf{ID} & \textbf{Test description} & \textbf{Expected} & \textbf{Observed (verdict)} \\ \hline
+T1 & Sequence count for \texttt{p53\_clustalo}. & 34 & 34 \quad \textbf{PASS} \\ \hline
+T2 & Alignment length for \texttt{p53\_clustalo}. & 426 & 426 \quad \textbf{PASS} \\ \hline
+T3 & Mean conservation score, \texttt{p53\_clustalo}. & $\approx 0.50$--$0.55$ & $0.5277$ \quad \textbf{PASS} \\ \hline
+T4 & Overall gap fraction, \texttt{p53\_clustalo}. & $\approx 12$--$14\%$ & $12.97\%$ \quad \textbf{PASS} \\ \hline
+T5 & Number of high-conservation columns ($\geq 0.90$). & $> 80$ & $101$ \quad \textbf{PASS} \\ \hline
+T6 & Class-composition fractions sum to $1.0$ within float epsilon. & $1.0 \pm 10^{-9}$ & $1.0$ \quad \textbf{PASS} \\ \hline
+T7 & Empty input returns zero-valued \texttt{AlignmentStats} without raising. & no exception & no exception \quad \textbf{PASS} \\ \hline
+T8 & Sequence count for \texttt{ferredoxin}. & 15 & 15 \quad \textbf{PASS} \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Callback Integration Tests}
+
+Each Dash callback was exercised by changing the input it depends on and visually verifying that
+all dependent outputs updated. The development server's hot-reload was used to detect any
+exceptions emitted during a callback.
+
+\begin{center}
+\small
+\begin{longtable}{|p{0.04\textwidth}|p{0.30\textwidth}|p{0.32\textwidth}|p{0.16\textwidth}|}
+\caption{Callback-integration test cases.}\label{tab:cb-tests}\\
+\hline
+\textbf{ID} & \textbf{Action} & \textbf{Expected outcome} & \textbf{Verdict}\\ \hline
+\endfirsthead
+\multicolumn{4}{l}{\small\textit{Table~\ref{tab:cb-tests} continued from previous page.}}\\ \hline
+\textbf{ID} & \textbf{Action} & \textbf{Expected outcome} & \textbf{Verdict}\\ \hline
+\endhead
+\hline \multicolumn{4}{r}{\small\textit{continued on next page}}\\
+\endfoot
+\hline
+\endlastfoot
+T9  & Switch dataset dropdown. & Alignment chart re-renders, quick-stats chips update, analysis tab regenerates. & \textbf{PASS}\\ \hline
+T10 & Change colorscale dropdown to each of the 14 options. & Chart re-renders with new colours; no exception. & \textbf{PASS}\\ \hline
+T11 & Toggle conservation bars Show/Hide. & Top conservation strip appears/disappears; re-render under 1\,s. & \textbf{PASS}\\ \hline
+T12 & Drag tile-width slider from 8 to 32. & Residue tile size changes; horizontal scroll bar re-sizes appropriately. & \textbf{PASS}\\ \hline
+T13 & Upload a valid FASTA file via drag-and-drop. & New ``Uploaded'' option appears in dropdown and is auto-selected. Success toast shown. & \textbf{PASS}\\ \hline
+T14 & Upload a non-FASTA text file. & Warning toast: ``No sequences found''. No application crash. & \textbf{PASS}\\ \hline
+T15 & Open Species tab. & Up to 24 organism cards render with thumbnails fetched in parallel within $\sim$10\,s cold, $<1$\,s warm. & \textbf{PASS}\\ \hline
+T16 & Send a chat message without an API key. & Warning alert: ``Add your Groq API key''. No exception. & \textbf{PASS}\\ \hline
+T17 & Send a chat message with an invalid API key. & Red alert with the underlying Groq SDK error message. & \textbf{PASS}\\ \hline
+T18 & Send ``Explain conservation in this dataset'' with a valid key. & Multi-paragraph response that quotes the live mean conservation and gap fraction; assistant bubble appears below the user bubble. & \textbf{PASS}\\ \hline
+T19 & Click a suggested-prompt button. & The corresponding text appears in the chat input field. & \textbf{PASS}\\ \hline
+T20 & Click \emph{Clear} in the chat tab. & Chat history empties; placeholder reappears; API key is preserved. & \textbf{PASS}\\ \hline
+\end{longtable}
+\end{center}
+
+\section{End-to-End Manual Test}
+
+A scripted manual end-to-end pass-through was performed:
+
+\begin{enumerate}
+\item Start the application via \texttt{python -m app.main}; verify HTTP 200 on
+\texttt{http://127.0.0.1:8050/}.
+\item Verify the rendered page title is \emph{Bioinformatics Sequence Alignment Analysis
+Platform} and that no Plotly logo or external repository link is visible anywhere.
+\item Switch the dataset dropdown to \texttt{p53\_clustalo}; verify the alignment renders within
+two seconds with conservation/gap bars visible.
+\item Open the Analysis tab; verify all six stat cards populate, the conservation bar chart shows
+peaks in the DNA-binding domain region, and the AA-composition donut sums visually to a full
+ring.
+\item Open the Species tab; verify Wikipedia thumbnails appear for at least \emph{Homo sapiens},
+\emph{Mus musculus}, \emph{Gallus gallus}, and \emph{Danio rerio}.
+\item Open the AI Assistant tab; paste a Groq API key; click ``Explain conservation in this
+dataset''; verify the response references the alignment statistics.
+\item Upload \texttt{ferredoxin.fasta} as a custom dataset; verify the dropdown auto-switches and
+all tabs regenerate.
+\item Stop the server; verify clean shutdown.
+\end{enumerate}
+
+All eight steps were observed to pass during the final acceptance run. The platform was deemed
+ready for submission.
+
+\section{Empirical Results from the Curated Datasets}
+\label{sec:empirical}
+
+To demonstrate that the statistical engine and the visual layer behave as designed on real data,
+this section reports an empirical analysis of the two principal datasets shipped with the
+platform: the 34-vertebrate p53 ClustalO alignment and the 15-species plant ferredoxin alignment.
+All figures in this section were produced by the reproducible Julia + CairoMakie pipeline at
+\texttt{report/julia/generate\_figures.jl} and use the same dark colour palette as the running
+application.
+
+Figure~\ref{fig:alignment-heatmap} renders the entire p53 ClustalO alignment as a coloured matrix
+in which each cell encodes the biochemical class of the residue at that (sequence, column)
+position. The conservation strip above the matrix gives the per-column conservation score. Even
+at this resolution, the highly-conserved DNA-binding domain region of p53 is visible as a band of
+saturated colour with few gaps.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_alignment_heatmap.pdf}
+\caption{Multiple sequence alignment of 34 vertebrate p53 proteins, coloured by biochemical class
+(hydrophobic, polar, acidic, basic, special). The strip above the alignment is the per-column
+conservation score (1 - normalised Shannon entropy).}
+\label{fig:alignment-heatmap}
+\end{figure}
+
+Figure~\ref{fig:identity-heatmap} shows the $34 \times 34$ matrix of pairwise sequence identities
+within the same alignment. Closely related vertebrate species (\textit{e.g.}\ \texttt{P53\_BOSIN}
+and \texttt{P53\_BOVIN}) appear as bright squares; the most distantly related fish sequences such
+as \texttt{P53\_BARBU} and \texttt{P53\_TETMU} appear darker against the rest.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_identity_heatmap.pdf}
+\caption{Pairwise sequence-identity heatmap for the 34 vertebrate p53 sequences.}
+\label{fig:identity-heatmap}
+\end{figure}
+
+Figure~\ref{fig:cons-gap-scatter} plots the per-column conservation score against the per-column
+gap fraction, with each point coloured by the dominant residue's biochemical class. The cluster
+of points near $(0.0,\,0.0)$ corresponds to columns where the alignment is well-occupied but
+highly variable across species; the cluster near $(1.0,\,0.0)$ marks the conserved regions
+discussed above. Columns with high gap fraction (vertical strip on the right) tend to be flanking
+regions of the alignment where insertions in some species do not align cleanly with deletions in
+others.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_cons_gap_scatter.pdf}
+\caption{Scatter plot of per-column conservation versus per-column gap fraction, coloured by the
+biochemical class of the dominant residue at that column.}
+\label{fig:cons-gap-scatter}
+\end{figure}
+
+Figures~\ref{fig:conservation}, \ref{fig:gaps}, and \ref{fig:composition} present the per-column
+conservation profile, the gap profile across both datasets, and the amino-acid class composition
+respectively. The mean conservation of 0.528 over 426 columns and the 101 columns with
+conservation $\geq 0.90$ are consistent with the expected biological signal: p53 has a highly
+conserved DNA-binding core that contributes most of the high-conservation columns.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_conservation.pdf}
+\caption{Per-column conservation profile of the p53 ClustalO alignment. Yellow markers highlight
+columns at or above the 0.90 threshold for high conservation; the dashed line marks the alignment
+mean.}
+\label{fig:conservation}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_gaps.pdf}
+\caption{Column-wise gap fraction across two datasets. The plant ferredoxin alignment is far
+denser; the p53 alignment shows clear gap-rich flanking regions.}
+\label{fig:gaps}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_composition.pdf}
+\caption{Amino-acid composition by biochemical class. The p53 protein family is markedly more
+hydrophobic and basic than the plant ferredoxin family, consistent with their different cellular
+roles.}
+\label{fig:composition}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_seqlen.pdf}
+\caption{Distribution of ungapped sequence lengths across the two datasets. The p53 family
+clusters around 380--420 residues; the ferredoxin family is far shorter at 95--110 residues.}
+\label{fig:seqlen}
+\end{figure}
